@@ -145,4 +145,18 @@ describe('incident-simulator worker security & routing', () => {
 
     expect(result).toBe(wsResponse);
   });
+
+  it('enables WeakRef in wrangler.toml for agents SDK compatibility', async () => {
+    const fsSpecifier = 'node:fs';
+    const { readFileSync } = await import(fsSpecifier) as {
+      readFileSync: (path: string, encoding: string) => string;
+    };
+    const wranglerToml = readFileSync('wrangler.toml', 'utf8');
+    const dateMatch = wranglerToml.match(/^compatibility_date\s*=\s*"(\d{4}-\d{2}-\d{2})"/m);
+    const flagsMatch = wranglerToml.match(/^compatibility_flags\s*=\s*\[([^\]]*)\]/m);
+    const hasWeakRefByDate = Boolean(dateMatch && dateMatch[1] >= '2025-05-05');
+    const hasWeakRefFlag = Boolean(flagsMatch && flagsMatch[1].includes('"enable_weak_ref"'));
+
+    expect(hasWeakRefByDate || hasWeakRefFlag).toBe(true);
+  });
 });
