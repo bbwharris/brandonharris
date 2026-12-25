@@ -7,6 +7,9 @@ resources/_gen/
 node_modules/
 .wrangler/
 
+# cf build output and local state
+workers/*/.cloudflare/
+
 # Local secrets and credentials
 .env
 .env.*

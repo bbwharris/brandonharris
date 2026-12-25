@@ -122,11 +122,11 @@ If things get stuck:
 
 ```bash
 # Kill all processes
-pkill -f wrangler
+pkill -f "cf dev"
 pkill -f vite
 
 # Clear any cached state
-rm -rf .wrangler/state
+rm -rf .cloudflare/state
 
 # Start fresh
 npm run dev
@@ -176,7 +176,7 @@ To stop both servers:
 
 ```bash
 # Stop the Worker
-pkill -f wrangler
+pkill -f "cf dev"
 
 # Stop the UI dev server  
 pkill -f vite
@@ -290,7 +290,8 @@ workers/incident-simulator/
 │   │   └── main.tsx        # React entry point
 │   ├── index.html          # HTML template
 │   └── vite.config.ts      # Vite configuration
-├── wrangler.toml           # Worker configuration
+├── cloudflare.config.ts    # Worker configuration
+├── wrangler.config.ts      # Bundler settings
 ├── package.json            # Worker dependencies
 └── README.md               # This file
 ```
@@ -307,8 +308,8 @@ workers/incident-simulator/
 ### Prerequisites
 
 1. Cloudflare account
-2. Wrangler CLI installed: `npm install -g wrangler`
-3. Authenticated: `npx wrangler login`
+2. Dependencies installed: `npm ci` (includes the `cf` CLI)
+3. Authenticated: `npx cf auth login`
 4. Domain (e.g., brandon-harris.com) added to Cloudflare DNS
 
 ### Pre-Deployment Setup
@@ -340,13 +341,13 @@ npm run build
 
 # Deploy (creates Worker, Durable Objects, AI binding)
 cd workers/incident-simulator
-npx wrangler deploy
+npm run deploy
 ```
 
 The deploy command will:
 - ✅ Upload Worker code
 - ✅ Create Durable Objects namespace
-- ✅ Apply SQLite migration
+- ✅ Provision SQLite storage for the Durable Object
 - ✅ Set up Workers AI binding
 - ✅ Configure static asset serving
 
@@ -377,28 +378,13 @@ curl -i -N \
   https://agents.brandon-harris.com/agents/incident-agent/session
 ```
 
-### Alternative: Using Routes (Instead of Custom Domain)
-
-If you prefer using routes instead of Custom Domains, uncomment in `wrangler.toml`:
-
-```toml
-[[routes]]
-pattern = "agents.brandon-harris.com/incident*"
-zone_name = "brandon-harris.com"
-custom_domain = true
-```
-
-Then deploy again: `npx wrangler deploy`
-
-**Note**: Custom Domains are preferred over routes for new projects as they provide better performance and automatic SSL.
-
 ### Hugo Integration
 
 The simulator is linked from `content/projects/incident-simulator.md` via the `project-button` shortcode to `https://agents.brandon-harris.com/incident/`.
 
 ## Configuration
 
-See `wrangler.toml` for the authoritative Worker, Assets, Durable Object, Workers AI, Rate Limiting, and Custom Domain configuration.
+See `cloudflare.config.ts` for the authoritative Worker, Assets, Durable Object, Workers AI, Rate Limiting, and Custom Domain configuration.
 
 ### Customization
 
@@ -462,9 +448,9 @@ Note: Even in local development, using Workers AI (Llama 3.1) incurs charges on 
 ### State Not Persisting
 
 The simulation uses SQLite via Durable Objects. Ensure:
-1. `new_sqlite_classes` migration is applied in wrangler.toml
+1. `IncidentAgent` is declared under `exports` with `sqlite` storage in `cloudflare.config.ts`
 2. Durable Objects are properly bound
-3. You're using a recent Wrangler version (3.x+)
+3. You're using a recent `cf` version (1.x+)
 
 ## Learn More
 
@@ -505,7 +491,7 @@ Brandon Harris - Guiding AI
 - [ ] **State Management**: Save/resume sessions, better cleanup, handle browser refresh
 
 ## Implementation Notes
-- AI requires `wrangler login` to work in production
+- AI requires `cf auth login` to work in production
 - WebSocket handles both string and binary messages
-- Assets served via `[assets]` not `[site]` for Custom Domain support
+- Assets are served through the `ASSETS` binding
 - Agent needs `onRequest` method for HTTP health checks

@@ -38,4 +38,5 @@ npm run dev
 npm run deploy
 ```
 
-The `wrangler.toml` route creates the `info.brandon-harris.com` custom domain.
+Deploys use the Cloudflare `cf` CLI (`cf auth login` once). The `domains` entry in
+`cloudflare.config.ts` creates the `info.brandon-harris.com` custom domain.

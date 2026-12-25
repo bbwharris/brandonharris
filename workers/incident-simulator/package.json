@@ -3,21 +3,22 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "cf dev",
+    "deploy": "cf deploy",
     "build": "cd ui && npm ci && npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "tail": "wrangler tail"
+    "tail": "cf observability tail"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "agents": "^0.37.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "cf": "^1.4.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
