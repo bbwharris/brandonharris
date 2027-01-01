@@ -23,5 +23,10 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "workerd@1.20261217.1": true
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }
